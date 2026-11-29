@@ -9,7 +9,7 @@ import java.net.ServerSocket
 import java.net.URL
 
 /**
- * The Tonada engine: the very same Go program as the PC version (docs: app/*.go), cross-compiled for Linux
+ * The Tonada engine: the very same Go program as the PC version (docs: app / *.go), cross-compiled for Linux
  * and shipped inside the APK as `libtonada.so` so that Android lets us execute it (nativeLibraryDir).
  * It serves the unchanged web interface on 127.0.0.1 and reads the music folders directly.
  */
