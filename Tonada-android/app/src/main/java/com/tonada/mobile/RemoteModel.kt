@@ -20,15 +20,17 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Remote control of a Tonada running on a PC (docs/PROTOCOL.md). Only used by [RemoteActivity];
- * the phone's own playback is the web interface itself, reached through [WebHost] for the transfers.
+- Remote control of a Tonada running on a PC (docs/PROTOCOL.md). Only used by [RemoteActivity];
+- the phone's own playback is the web interface itself, reached through [WebHost] for the transfers.
  */
 object RemoteModel {
     private lateinit var app: Application
     private lateinit var prefs: Prefs
     private val main = Handler(Looper.getMainLooper())
 
+    @set:JvmName("setPairProp")
     var pair by mutableStateOf<PairInfo?>(null)
+        private set
     var status by mutableStateOf(MqttClient.Status.OFF)
     var detail by mutableStateOf<String?>(null)
     var state by mutableStateOf<RemoteState?>(null)
