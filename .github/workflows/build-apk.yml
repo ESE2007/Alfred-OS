@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,8 +35,9 @@ jobs:
           cd "$DIR_PROYECTO"
           gradle assembleDebug
 
-      - name: Subir APK generado
-        uses: actions/upload-artifact@v6
+      - name: Publicar APK en Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: Tonada-android-debug
-          path: Tonada-android/**/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: tonada-debug
+          name: Tonada Android (Debug)
+          files: Tonada-android/**/app/build/outputs/apk/debug/app-debug.apk
