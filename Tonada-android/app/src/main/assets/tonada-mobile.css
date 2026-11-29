@@ -1,0 +1,106 @@
+/* Tonada for Android: touch layout for the unchanged desktop UI.
+   Injected by the Android app only (class "android" on <html>); the PC version never loads this file. */
+
+html.android{--bar-h:66px;--side-w:0px}
+html.android,html.android body{overscroll-behavior:none}
+html.android body{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none}
+html.android *{-webkit-tap-highlight-color:transparent}
+
+/* ---- layout: tab strip on top, content, compact player bar at the bottom ---- */
+html.android #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) var(--bar-h)}
+html.android #app.nobar{grid-template-rows:auto minmax(0,1fr) 0}
+html.android #side{grid-row:1;grid-column:1;flex-direction:row;align-items:center;gap:2px;padding:6px 8px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.android #side::-webkit-scrollbar{display:none;height:0}
+html.android #side .brand,html.android #side .spacer,html.android #side .scanbar,html.android #side .nav .cnt{display:none}
+html.android #side .nav{width:auto;flex:none;padding:8px 13px;gap:7px;border-radius:999px;white-space:nowrap;justify-content:flex-start}
+html.android #side .nav span{display:inline}
+html.android #side .nav .ic{width:18px;height:18px}
+html.android #side .nav.hide-android{display:none}
+html.android #main{grid-row:2;grid-column:1}
+html.android #bar{grid-row:3;grid-column:1;padding:0 6px 0 10px;gap:4px}
+
+/* ---- header: title + actions, search on its own line ---- */
+html.android #top{flex-wrap:wrap;gap:4px 6px;padding:8px 10px 4px;min-height:0}
+html.android #top h1.title{font-size:1.25em;flex:0 1 auto;min-width:0;max-width:62%}
+html.android #top .spacer{flex:1}
+html.android #top .search{order:10;flex:1 1 100%;max-width:none}
+html.android .ib{width:42px;height:42px}
+
+/* ---- lists and cards ---- */
+html.android .row{padding:0 10px;gap:10px}
+html.android .row .more{opacity:1}
+html.android .row:hover{background:none}
+html.android .row:active{background:var(--hover)}
+html.android .grid{padding:4px 10px 20px}
+html.android .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.android .card{padding:6px}
+html.android .card:hover{background:none}
+html.android .pane{padding:4px 12px 24px}
+html.android .chips{padding:0 10px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html.android .chips::-webkit-scrollbar{display:none}
+html.android .chip{white-space:nowrap;flex:none}
+html.android .sectionh{padding:12px 12px 6px}
+html.android .selbar{margin:0 10px 6px;flex-wrap:wrap}
+html.android .hero{flex-direction:column;align-items:flex-start;gap:12px;padding:4px 12px 12px}
+html.android .hero .thumb{width:150px;height:150px}
+html.android .hero h2{font-size:1.5em}
+html.android .actions{gap:6px}
+
+/* ---- bottom bar: cover + title, previous / play / next, progress line on top ---- */
+html.android #bar .now{width:auto;min-width:0;flex:1;gap:10px}
+html.android #bar .now>div{min-width:0}
+html.android #bar .now .thumb{width:46px;height:46px;border-radius:8px}
+html.android #bar .mid{flex:none;min-width:0;gap:0;align-items:center}
+html.android #bar .ctl{gap:0}
+html.android #bar .ctl .ib:first-child,html.android #bar .ctl .ib:last-child{display:none}
+html.android #bar .ctl .ib.play{width:46px;height:46px}
+html.android #bar .right{display:none}
+html.android #bar .seekrow{position:absolute;left:0;right:0;top:-2px;width:100%;max-width:none;height:3px;gap:0;pointer-events:none}
+html.android #bar .seekrow .time{display:none}
+html.android #bar .seekrow .range{height:3px;border-radius:0}
+html.android #bar .seekrow .range::-webkit-slider-thumb{opacity:0;width:1px;height:1px}
+
+/* ---- sliders: always show the thumb and make it easy to grab ---- */
+html.android .range::-webkit-slider-thumb{opacity:1;width:18px;height:18px}
+html.android .range.thick{height:10px}
+html.android input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
+html.android .volw{display:none!important}
+
+/* ---- Now playing: full screen, two swipeable pages (player | queue, lyrics, info, notes) ---- */
+html.android .overlay{bottom:0;z-index:70}
+html.android #np{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+html.android #np::-webkit-scrollbar{display:none}
+html.android #np .bgblur{position:fixed}
+html.android #np .col{flex:0 0 100%;max-width:none;width:100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%;overflow-y:auto}
+html.android #np .left{padding:54px 20px 18px;justify-content:flex-start;gap:12px}
+html.android #np .right{display:flex!important;border-left:0;background:rgba(0,0,0,.18)}
+html.android #np .bigart{width:min(78vw,44vh);flex:none}
+html.android #np .ttl{font-size:1.35em}
+html.android #np .seek{max-width:none}
+html.android #np .ctls{gap:0;flex-wrap:nowrap}
+html.android #np .quick{max-width:100%}
+html.android #np .tabs{padding:54px 8px 0;overflow-x:auto;scrollbar-width:none}
+html.android #np .tab{padding:8px 12px;white-space:nowrap}
+html.android #np .np-close{position:fixed;top:8px;left:8px;z-index:6;background:rgba(0,0,0,.35);color:#fff}
+html.android #np .np-hint{position:absolute;top:20px;left:0;right:0;text-align:center;font-size:.72em;color:var(--fg3);pointer-events:none;z-index:5}
+
+/* ---- dialogs, menus, settings ---- */
+html.android .dlg{width:96vw;max-height:92vh}
+html.android .dlg.wide,html.android .dlg.xwide,html.android .dlg.full{width:98vw}
+html.android .dlg.full{height:92vh}
+html.android .dlg h3{padding:16px 16px 4px}
+html.android .dlg .body{padding:6px 14px 12px}
+html.android .dlg .foot{flex-wrap:wrap;padding:10px 12px 14px}
+html.android .form{grid-template-columns:minmax(0,1fr);gap:6px 10px}
+html.android .menu{min-width:200px;max-width:92vw}
+html.android .menu .mi{padding:12px 14px}
+html.android .setrow{flex-wrap:wrap;gap:8px 12px}
+html.android .swatches{max-width:none;justify-content:flex-start}
+html.android .fb{height:60vh}
+html.android .fb .it{padding:11px 12px}
+html.android .eqwrap{height:200px}
+html.android .toasts,html.android #toasts{max-width:92vw}
+html.android .toast{max-width:90vw}
+html.android .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.android .lyrics{padding:30% 18px}
+html.android #dropzone{display:none}

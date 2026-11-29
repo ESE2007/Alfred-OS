@@ -1,57 +1,52 @@
-# Tonada para Android — control remoto y reproductor móvil
+# Tonada para Android — port de la app del PC
 
-App Android nativa (Kotlin + Jetpack Compose + Media3) que hace dos cosas:
+Esta app **es la misma Tonada del PC** dentro de Android: lleva el mismo motor (el programa en Go, compilado para Android y empaquetado como `libtonada.so`) y la **misma interfaz web sin modificar**. Solo se le añade una hoja de estilos táctil (`app/src/main/assets/tonada-mobile.css`) y un pequeño puente (`tonada-mobile.js`); la versión del PC no cambia.
 
-1. **Reproductor propio**: lee la música del teléfono y la reproduce con notificación y controles en la pantalla de bloqueo.
-2. **Control remoto del PC (tipo Spotify Connect)**: eliges «Reproducir en: tu PC», tocas una canción y suena en el PC; controlas pausa, siguiente, barra de posición, volumen, aleatorio, repetir, favoritas y la cola. Puedes **pasar lo que suena** del teléfono al PC y del PC al teléfono, en el mismo punto.
+Lo que hace por ser el mismo programa: biblioteca por carpetas / álbumes / artistas / géneros / listas, colas, ecualizador, fundido cruzado, letras, editor de etiquetas, cortador de audio, estadísticas, temas, copias de seguridad, etc. — igual que en el PC.
 
-Funciona **por internet, sin estar en la misma red**: PC y teléfono solo tienen que estar vinculados. La comunicación pasa por un servidor MQTT público gratuito (por defecto HiveMQ), pero va **cifrada de extremo a extremo** (AES‑256‑GCM): el servidor solo ve mensajes ilegibles. La llave viaja únicamente en el código QR.
-
-> Para que las canciones coincidan entre los dos equipos, ambos deben tener **los mismos archivos**: se reconocen por nombre de archivo + tamaño (o, si no coincide, por título + artista).
+Lo propio de Android:
+- **Notificación y pantalla de bloqueo** con portada, anterior / pausa / siguiente, barra de posición y botón «Cerrar». Funcionan los botones de auriculares y el control por Bluetooth.
+- **Segundo plano**: sigue sonando con la pantalla apagada o al salir de la app (servicio en primer plano, foco de audio, pausa al desconectar auriculares).
+- **Botón Atrás**: cierra menús y diálogos, vuelve en la navegación, y al final manda la app al fondo.
+- **Pulsación larga = clic derecho** (menús contextuales de canciones, carpetas, etc.).
+- **Reproduciendo** a pantalla completa con dos páginas (desliza): reproductor | cola, letra, información, notas.
+- **Menú ⋮ → «Controlar mi PC…»**: control remoto del Tonada de tu PC por internet (cifrado de extremo a extremo), con transferencia de lo que suena en ambos sentidos.
 
 ---
 
-## 1. Compilar la app (una sola vez)
+## 1. Compilar (una sola vez)
 
 Necesitas **Android Studio** (gratis): https://developer.android.com/studio
 
-1. Instálalo y ábrelo. En «Open» elige **esta carpeta** (`android`, la que contiene `settings.gradle.kts`).
-2. Espera a que termine «Gradle sync» (la primera vez descarga Gradle 8.9 y las librerías; tarda unos minutos y necesita internet). Si te ofrece instalar el **Android SDK Platform 34** u otros componentes, acepta («Install missing SDK package»).
-3. Menú **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
-4. Al terminar, pulsa «locate» en el aviso. El archivo es `app/build/outputs/apk/debug/app-debug.apk`.
+1. Ábrelo y elige **Open** → esta carpeta (`android`, la que tiene `settings.gradle.kts`).
+2. Espera a «Gradle sync» (primera vez: descarga Gradle 8.9 y librerías; necesita internet). Acepta «Install missing SDK package» (Android 14, API 34) si lo ofrece.
+3. **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+4. El archivo queda en `app/build/outputs/apk/debug/app-debug.apk`.
 
-Otra opción: activa «Depuración USB» en el teléfono, conéctalo y pulsa el botón ▶ (Run) de Android Studio; instala y abre la app directamente.
+El motor ya viene compilado en `app/src/main/jniLibs/` (arm64, arm 32 bits, x86_64, x86). Si algún día cambias el código Go, la carpeta `engine/` contiene las fuentes y `build-engine.sh` / `build-engine.cmd` lo recompilan (necesita Go).
 
-## 2. Instalar en el teléfono
+## 2. Instalar y primer arranque
 
-1. Copia `app-debug.apk` al teléfono (cable, Drive, correo…).
-2. Ábrelo. Android pedirá permitir «instalar apps de origen desconocido» para ese gestor de archivos: permítelo. (El APK es de depuración y no está firmado en la Play Store; es normal.)
-3. Al abrir Tonada concede el permiso de **música/audio** y el de **notificaciones**.
+1. Copia `app-debug.apk` al teléfono y ábrelo (permite «instalar de origen desconocido» si lo pide).
+2. Al abrir: concede **música / fotos / notificaciones** y, en la pantalla que se abre, activa **«Acceso a todos los archivos»** para Tonada. Se necesita para leer tus carpetas, portadas y letras y para editar etiquetas, igual que en el PC. Sin ese permiso la biblioteca puede salir vacía.
+3. En la pestaña **Carpetas** (o Ajustes) añade tu carpeta de música: el selector muestra «Almacenamiento interno» y tus tarjetas SD.
 
-## 3. Vincular con el PC
+## 3. Control remoto del PC
 
-1. En Tonada para PC: **Ajustes → Control remoto móvil** → activa «Activar control remoto móvil» → **Mostrar código QR…**.
-2. En el teléfono: pestaña **Dispositivos → Escanear código QR** (o pega el código de texto).
-3. Toca la tarjeta del PC. Estado «En línea» = listo.
+En el PC: Ajustes → Control remoto móvil → activar → «Mostrar código QR…». En el teléfono: menú ⋮ → **Controlar mi PC…** → escanea el QR. Ahí controlas el PC (pausa, siguiente, posición, volumen, cola) y usas «Seguir en el PC lo que suena aquí» / «Traer al teléfono lo que suena en el PC». Los dos equipos deben tener los mismos archivos (se reconocen por nombre y tamaño, o por título y artista). El QR es una llave: no lo compartas.
 
-El código QR es una **llave**: quien lo tenga puede controlar tu reproductor. No lo compartas. Si dudas, en el PC usa «Desvincular todos los teléfonos» y vincula de nuevo.
+## 4. Si algo falla
 
-## 4. Uso
+- **Pantalla «El motor no arrancó…»**: muestra el registro; toca para reintentar. Los archivos del registro están en la carpeta interna de la app (`files/tonada/tonada.log` y `engine.out`) (con depuración USB se leen con `adb shell run-as com.tonada.mobile cat files/tonada/engine.out`).
+- **Inspeccionar la interfaz**: con depuración USB, abre `chrome://inspect` en Chrome del PC y verás el WebView de Tonada.
+- Error al compilar: copia el texto completo del panel «Build» y mándalo.
 
-- **Dispositivos → tarjeta del PC**: a partir de ahora, tocar una canción de *Biblioteca* la reproduce en el PC; la barra inferior y la pantalla «Reproduciendo» muestran y controlan el PC.
-- **Dispositivos → tarjeta «Este teléfono»**: vuelve a reproducir en el móvil (el PC se pausa).
-- **Seguir en el PC lo que suena aquí** / **Traer al teléfono lo que suena en el PC**: transfieren cola y posición.
-- Menú ⋮ de cada canción: «Reproducir después» y «Añadir al final de la cola» (en el dispositivo activo).
-- La conexión con el PC está activa mientras la app está en pantalla. Si la cierras, el PC sigue sonando y al volver se resincroniza.
-- Tonada debe estar **abierto en el PC** con el control remoto activado.
+## 5. Límites que conviene saber
 
-## 5. Si algo falla
+- **No se ha probado en un teléfono real** (aquí no hay Android). Lo que sí se probó: el motor con el entorno de Android (arranque, puerto, token, selector de carpetas, cierre al morir la app), la interfaz móvil en Chromium táctil, el puente de notificación/transferencias, y el cliente de control remoto contra el PC.
+- El motor es un programa independiente que la app ejecuta desde su carpeta de librerías (así lo permite Android). Algunos fabricantes matan procesos en segundo plano de forma agresiva: si la música se corta, quita el ahorro de batería para Tonada.
+- No incluye **ffmpeg**: lo que dependa de él (convertir formatos, algunos cortes de audio) no estará disponible.
+- La interfaz es la del PC adaptada, no una réplica visual de Musicolet: widgets, Android Auto, Chromecast y el micrófono de búsqueda no se portan; el mini-reproductor flotante se oculta.
+- El APK es de depuración y sin firmar para tiendas.
 
-- *Gradle no sincroniza / error de SDK*: en Android Studio, File → Settings → Languages & Frameworks → Android SDK, instala «Android 14 (API 34)». Si falta JDK, usa el que trae Android Studio (Settings → Build Tools → Gradle → Gradle JDK = «jbr-17» o superior).
-- *«Sin conexión» en el estado del PC*: el relé público puede estar saturado; en el PC, Ajustes → Control remoto móvil → «Servidor de enlace» permite elegir otro (después hay que escanear el QR otra vez).
-- *Una canción no suena al «traer al teléfono»*: no está en el teléfono con el mismo nombre/tamaño ni mismo título+artista.
-- Cualquier error de compilación: copia el texto completo del panel «Build» y mándalo; se corrige.
-
-## 6. Protocolo
-
-`docs/PROTOCOL.md` describe el formato de los mensajes por si quieres hacer otro cliente.
+`docs/PROTOCOL.md` describe el protocolo del control remoto.
