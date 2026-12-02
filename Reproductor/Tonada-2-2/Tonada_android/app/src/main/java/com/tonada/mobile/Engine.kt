@@ -1,4 +1,4 @@
-package com.tonada.mobile
+﻿package com.tonada.mobile
 
 import android.content.Context
 import android.os.Build
@@ -9,7 +9,7 @@ import java.net.ServerSocket
 import java.net.URL
 
 /**
- * The Tonada engine: the very same Go program as the PC version (docs: app/*.go), cross-compiled for Linux
+ * The Tonada engine: the very same Go program as the PC version (docs: app / *.go), cross-compiled for Linux
  * and shipped inside the APK as `libtonada.so` so that Android lets us execute it (nativeLibraryDir).
  * It serves the unchanged web interface on 127.0.0.1 and reads the music folders directly.
  */
@@ -36,7 +36,7 @@ object Engine {
                 val f = File(d, n)
                 if (f.exists()) {
                     val lines = f.readLines()
-                    sb.append("\n— ").append(n).append(" —\n").append(lines.takeLast(12).joinToString("\n"))
+                    sb.append("\nâ€” ").append(n).append(" â€”\n").append(lines.takeLast(12).joinToString("\n"))
                 }
             } catch (e: Exception) {
             }
@@ -65,7 +65,7 @@ object Engine {
         try {
             val exe = File(ctx.applicationInfo.nativeLibraryDir, "libtonada.so")
             if (!exe.exists()) {
-                error = "Esta versión de la app no incluye el motor para tu procesador (${Build.SUPPORTED_ABIS.joinToString()})."
+                error = "Esta versiÃ³n de la app no incluye el motor para tu procesador (${Build.SUPPORTED_ABIS.joinToString()})."
                 return
             }
             val data = File(ctx.filesDir, "tonada")
@@ -91,7 +91,7 @@ object Engine {
             val t0 = System.currentTimeMillis()
             while (System.currentTimeMillis() - t0 < 25000) {
                 if (!p.isAlive) {
-                    error = "El motor se cerró al iniciar (código ${p.exitValue()})." + tail()
+                    error = "El motor se cerrÃ³ al iniciar (cÃ³digo ${p.exitValue()})." + tail()
                     proc = null
                     return
                 }
@@ -108,7 +108,7 @@ object Engine {
             }
             try { p.destroy() } catch (e: Exception) { }
             proc = null
-            error = "El motor no respondió a tiempo." + tail()
+            error = "El motor no respondiÃ³ a tiempo." + tail()
         } catch (e: Exception) {
             error = "No se pudo iniciar el motor: ${e.message}" + tail()
         }

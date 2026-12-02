@@ -1,4 +1,4 @@
-package com.tonada.mobile
+﻿package com.tonada.mobile
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -31,7 +31,7 @@ object RemoteModel {
     private lateinit var prefs: Prefs
     private val main = Handler(Looper.getMainLooper())
 
-    var pair by mutableStateOf<PairInfo?>(null)
+    @set:JvmName("setPairProp")`r`n    var pair by mutableStateOf<PairInfo?>(null)`r`n        private set
     var status by mutableStateOf(MqttClient.Status.OFF)
     var detail by mutableStateOf<String?>(null)
     var state by mutableStateOf<RemoteState?>(null)
@@ -106,7 +106,7 @@ object RemoteModel {
 
         override fun onAck(nonce: String, ok: Boolean, err: String?, miss: Int) {
             if (!ok) msg("El PC no pudo hacerlo" + (if (err.isNullOrBlank()) "" else ": $err"))
-            else if (miss > 0) msg("$miss canciones no están en el PC")
+            else if (miss > 0) msg("$miss canciones no estÃ¡n en el PC")
         }
     }
 
@@ -191,7 +191,7 @@ object RemoteModel {
     }
 
     fun setDeviceName(name: String) {
-        prefs.deviceName = name.trim().ifEmpty { android.os.Build.MODEL ?: "Teléfono" }
+        prefs.deviceName = name.trim().ifEmpty { android.os.Build.MODEL ?: "TelÃ©fono" }
         if (rc != null) {
             stop()
             start()
@@ -266,12 +266,12 @@ object RemoteModel {
 
     /** The transfers live in the page, which knows both queues; these are for the "Controlar mi PC" screen. */
     fun sendToPc() {
-        if (!reachable) { msg("El PC no está conectado"); return }
+        if (!reachable) { msg("El PC no estÃ¡ conectado"); return }
         WebHost.eval("window.__tnRCApi&&window.__tnRCApi.toPc()")
     }
 
     fun bringToPhone() {
-        if (!reachable) { msg("El PC no está conectado"); return }
+        if (!reachable) { msg("El PC no estÃ¡ conectado"); return }
         WebHost.eval("window.__tnRCApi&&window.__tnRCApi.toPhone()")
         main.post { MainActivity.instance?.let { a -> a.startActivity(android.content.Intent(a, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)) } }
     }
