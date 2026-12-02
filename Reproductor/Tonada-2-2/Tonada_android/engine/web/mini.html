@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tonada</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/app.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg2);user-select:none;font-size:13px}
+body{display:flex;align-items:stretch;position:relative;-webkit-app-region:drag}
+button,.seek,.art{-webkit-app-region:no-drag}
+.x{position:absolute;top:3px;right:4px;width:20px;height:20px;border-radius:6px;display:none;place-items:center;color:var(--fg3);font-size:13px;line-height:1;-webkit-app-region:no-drag;cursor:pointer;background:var(--bg3)}
+.x:hover{color:var(--fg)}
+body:hover .x{display:grid}
+.art{width:80px;flex:none;background:var(--bg3) center/cover no-repeat;cursor:pointer}
+.art{display:grid;place-items:center;color:var(--fg3)}.art .ic{width:28px;height:28px;fill:none;stroke:currentColor}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 8px 9px 10px}
+.t1{font-weight:700;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:11.5px;line-height:1.25;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.25em}
+.ctl{display:flex;align-items:center;gap:0;margin:3px 0 0 -4px}
+.ctl .ib{width:26px;height:26px;border-radius:8px;flex:none}
+.ctl .ib .ic{width:15px;height:15px}
+.ctl .ib.play{width:30px;height:30px;border-radius:50%}
+.ctl .ib.play .ic{width:15px;height:15px}
+.ctl .sp{flex:1}
+.tm{font-size:10.5px;color:var(--fg3);font-variant-numeric:tabular-nums;margin-left:4px;white-space:nowrap}
+.seek{position:absolute;left:0;right:0;bottom:0;height:10px;cursor:pointer;display:flex;align-items:flex-end}
+.seek i{display:block;width:100%;height:3px;background:var(--line);transition:height .1s;position:relative}
+.seek i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent)}
+.seek:hover i,.seek.drag i{height:6px}
+.vtip{position:absolute;right:8px;top:6px;font-size:11px;background:var(--bg);padding:2px 8px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none}
+.vtip.on{opacity:.95}
+@media (max-width:300px){.art{width:64px}.ctl .vol-hide{display:none}}
+</style></head>
+<body>
+<div class="art" id="art" title="Tonada"></div>
+<div class="info">
+  <div class="t1" id="t">Tonada</div><div class="t2" id="a"></div>
+  <div class="ctl">
+    <button class="ib" id="shuf" title="Shuffle"></button><button class="ib" id="prev" title="Previous"></button><button class="ib play" id="play" title="Play / Pause"></button><button class="ib" id="next" title="Next"></button><button class="ib" id="fav" title="Favorite"></button>
+    <span class="sp"></span><span class="tm" id="tm"></span>
+  </div>
+</div>
+<div class="seek" id="seek"><i><b id="sb"></b></i></div>
+<div class="vtip" id="vt"></div>
+<div class="x" id="x" title="Close">✕</div>
+<script>
+const P={play:'M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z',pause:'M7 4h3.5v16H7zM13.5 4H17v16h-3.5z',next:'M6 4.5v15a1 1 0 0 0 1.5.86l10-7.5a1 1 0 0 0 0-1.72l-10-7.5A1 1 0 0 0 6 4.5zM18 4h2.5v16H18z',prev:'M18 4.5v15a1 1 0 0 1-1.5.86l-10-7.5a1 1 0 0 1 0-1.72l10-7.5A1 1 0 0 1 18 4.5zM6 4H3.5v16H6z'};
+const S='M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4';
+const NOTE='M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z';
+const H='M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z';
+const svg=(d,fill)=>`<svg class="ic ${fill?'fill':''}" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const $=i=>document.getElementById(i), ch=new BroadcastChannel('tonada');
+const cmd=(c,v)=>ch.postMessage({type:'cmd',cmd:c,v});
+const f=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+$('prev').innerHTML=svg(P.prev,1);$('next').innerHTML=svg(P.next,1);$('shuf').innerHTML=svg(S);$('play').innerHTML=svg(P.play,1);$('fav').innerHTML=svg(H);
+$('play').onclick=()=>cmd('toggle');$('next').onclick=()=>cmd('next');$('prev').onclick=()=>cmd('prev');$('fav').onclick=()=>cmd('fav');$('shuf').onclick=()=>cmd('shuffle');
+$('art').ondblclick=()=>cmd('focus');
+$('x').onclick=()=>window.close();
+if(!/Electron\//.test(navigator.userAgent))$('x').remove();
+let dur=0,vol=1,drag=false,tim;
+const setBar=p=>{$('sb').style.width=Math.max(0,Math.min(1,p))*100+'%'};
+const seekAt=e=>{const r=$('seek').getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+$('seek').onpointerdown=e=>{drag=true;$('seek').classList.add('drag');$('seek').setPointerCapture(e.pointerId);setBar(seekAt(e))};
+$('seek').onpointermove=e=>{if(drag)setBar(seekAt(e))};
+$('seek').onpointerup=e=>{if(!drag)return;drag=false;$('seek').classList.remove('drag');const p=seekAt(e);setBar(p);cmd('seek',p*dur)};
+// volume: mouse wheel anywhere
+addEventListener('wheel',e=>{e.preventDefault();vol=Math.max(0,Math.min(1,vol+(e.deltaY<0?.05:-.05)));cmd('vol',vol);
+  $('vt').textContent=Math.round(vol*100)+'%';$('vt').classList.add('on');clearTimeout(tim);tim=setTimeout(()=>$('vt').classList.remove('on'),900)},{passive:false});
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();cmd('toggle')}else if(e.key==='ArrowRight')cmd('next');else if(e.key==='ArrowLeft')cmd('prev')});
+ch.onmessage=e=>{const m=e.data;if(m.type!=='state')return;dur=m.dur;vol=m.vol;
+ $('t').textContent=m.title||'Tonada';$('a').textContent=m.artist||'';document.title=m.title||'Tonada';
+ $('art').style.backgroundImage=m.art?`url(${m.art})`:'';$('art').innerHTML=m.art?'':svg(NOTE);
+ $('play').innerHTML=svg(m.playing?P.pause:P.play,1);
+ $('fav').innerHTML=svg(H,m.fav);$('fav').classList.toggle('on',m.fav);$('shuf').classList.toggle('on',m.shuffle);
+ $('tm').textContent=m.dur?f(m.time)+' / '+f(m.dur):'';
+ if(!drag)setBar(m.dur?m.time/m.dur:0)};
+ch.postMessage({type:'hello'});
+fetch('/api/kv/settings').then(r=>r.json()).then(s=>{if(!s)return;let th=s.theme;if(th==='system')th=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if(th==='daynight')th='dark';document.documentElement.dataset.theme=th||'dark';
+ const A={indigo:'#6c7bff',blue:'#3b82f6',lightblue:'#38bdf8',cyan:'#22d3ee',teal:'#2dd4bf',green:'#34d399',lightgreen:'#86d957',lime:'#c6e03a',amber:'#fbbf24',orange:'#fb923c',deeporange:'#ff6a3d',red:'#f4525e',pink:'#f472b6',purple:'#b06cf0',deeppurple:'#8b5cf6',white:'#e8eaf0'};
+ if(A[s.accent])document.documentElement.style.setProperty('--accent',A[s.accent])}).catch(()=>{});
+</script></body></html>

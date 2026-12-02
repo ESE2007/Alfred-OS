@@ -1,4 +1,4 @@
-name: Compilar APK Tonada-android
+name: Compilar APK Tonada_android
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
 
       - name: Compilar APK Debug
         run: |
-          DIR_PROYECTO=$(find ./Tonada-android -name "settings.gradle*" -printf "%h\n" | head -n 1)
+          DIR_PROYECTO=$(find "./Reproductor/Tonada-2-2/Tonada_android" -name "settings.gradle*" -printf "%h\n" | head -n 1)
           echo "Compilando en: $DIR_PROYECTO"
           cd "$DIR_PROYECTO"
           gradle assembleDebug
@@ -40,4 +40,4 @@ jobs:
         with:
           tag_name: tonada-debug
           name: Tonada Android (Debug)
-          files: Tonada-android/**/app/build/outputs/apk/debug/app-debug.apk
+          files: Reproductor/Tonada-2-2/Tonada_android/**/app/build/outputs/apk/debug/app-debug.apk
