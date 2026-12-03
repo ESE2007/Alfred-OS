@@ -1,4 +1,4 @@
-﻿package com.tonada.mobile
+package com.tonada.mobile
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -59,6 +59,10 @@ object RemoteModel {
     @Volatile private var lastQueue: RemoteQueue? = null
     private val artB64 = LinkedHashMap<String, String>()
 
+    /** The other phones linked to the same PC, as last heard (so a reloaded page can show them at once). */
+    private class Peer { var state: String? = null; var queue: String? = null; var rxAt = 0L }
+    private val peers = LinkedHashMap<String, Peer>()
+
     /** True while the page has chosen the PC as the playback device (the volume keys then drive the PC). */
     @Volatile var activePc = false
 
@@ -98,9 +102,21 @@ object RemoteModel {
             }
         }
 
+        override fun onPeer(m: Map<*, *>) {
+            val did = m["did"] as? String ?: return
+            val json = Json.stringify(m)
+            val t = m["t"]
+            if (t == "pstate" || t == "pqueue") synchronized(peers) {
+                val e = peers.getOrPut(did) { Peer() }
+                if (t == "pstate") { e.state = json; e.rxAt = System.currentTimeMillis() } else e.queue = json
+                while (peers.size > 8) peers.remove(peers.keys.first())
+            }
+            push("peer", json)
+        }
+
         override fun onPcCmd(m: Map<*, *>) {
             if (!WebHost.hasPage) { // nobody to run it: tell the PC instead of letting the command vanish
-                publishPhone(JSONObject().put("t", "pack").put("n", m["n"]?.toString() ?: "").put("ok", false).put("err", "nopage").toString())
+                publishPhone(JSONObject().put("t", "pack").put("n", m["n"]?.toString() ?: "").put("ok", false).put("err", "nopage").put("f", m["from"]?.toString() ?: "").toString())
                 return
             }
             push("pcmd", Json.stringify(m))
@@ -140,12 +156,26 @@ object RemoteModel {
     /** Everything at once; the page asks for it when it loads. */
     fun snapshotJson(): String {
         val o = JSONObject()
+        o.put("did", prefs.deviceId)
         o.put("conn", JSONObject(connJson(status, detail)))
         lastState?.let { o.put("state", JSONObject(stateJson(it))) }
         lastQueue?.let { o.put("queue", JSONObject(queueJson(it))) }
         val arts = JSONObject()
         synchronized(artB64) { for ((k, v) in artB64) arts.put(k, "data:image/jpeg;base64,$v") }
         o.put("art", arts)
+        val ps = JSONArray()
+        synchronized(peers) {
+            val now = System.currentTimeMillis()
+            for ((_, e) in peers) {
+                val st = e.state ?: continue
+                try {
+                    val x = JSONObject().put("state", JSONObject(st).put("age", now - e.rxAt))
+                    e.queue?.let { x.put("queue", JSONObject(it)) }
+                    ps.put(x)
+                } catch (ex: Exception) { }
+            }
+        }
+        o.put("peers", ps)
         return o.toString()
     }
 
@@ -161,6 +191,7 @@ object RemoteModel {
             override fun onArt(key: String, jpeg: ByteArray?) { if (rc === c) listener.onArt(key, jpeg) }
             override fun onAck(nonce: String, ok: Boolean, err: String?, miss: Int) { if (rc === c) listener.onAck(nonce, ok, err, miss) }
             override fun onPcCmd(m: Map<*, *>) { if (rc === c) listener.onPcCmd(m) }
+            override fun onPeer(m: Map<*, *>) { if (rc === c) listener.onPeer(m) }
         }
         c = RemoteClient(p, prefs.deviceId, prefs.deviceName, { OkHttpWs() }, gate)
         rc = c
@@ -188,6 +219,7 @@ object RemoteModel {
         lastQueue = null
         synchronized(artB64) { artB64.clear() }
         if (p == null) activePc = false
+        synchronized(peers) { peers.clear() }
         pushConn(MqttClient.Status.OFF, null)
         if (p != null) start()
     }
@@ -253,6 +285,17 @@ object RemoteModel {
             emptyMap()
         }
         main.post { rc?.send(cmd, params) }
+    }
+
+    /** The page sends a command to ANOTHER phone (`to` = its device id). */
+    @Suppress("UNCHECKED_CAST")
+    fun peerCommand(to: String, cmd: String, json: String) {
+        val params: Map<String, Any?> = try {
+            (toAny(JSONObject(json.ifEmpty { "{}" })) as? Map<String, Any?>) ?: emptyMap()
+        } catch (e: Exception) {
+            emptyMap()
+        }
+        main.post { rc?.sendPeer(to, cmd, params) }
     }
 
     /** The page publishes this phone's own state for the PC (`pstate` / `pqueue` / `part` / `pack`). */
