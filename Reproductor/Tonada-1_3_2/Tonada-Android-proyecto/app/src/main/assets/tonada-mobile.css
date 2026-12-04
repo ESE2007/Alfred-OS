@@ -1,0 +1,224 @@
+/* Tonada for Android: touch layout for the unchanged desktop UI.
+   Injected by the Android app only (class "android" on <html>); the PC version never loads this file. */
+
+html.android{--bar-h:66px;--side-w:0px}
+html.android,html.android body{overscroll-behavior:none}
+html.android body{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none}
+html.android *{-webkit-tap-highlight-color:transparent}
+
+/* ---- layout: tab strip on top, content, compact player bar at the bottom ---- */
+html.android #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) var(--bar-h)}
+html.android #app.nobar{grid-template-rows:auto minmax(0,1fr) 0}
+html.android #side{grid-row:1;grid-column:1;flex-direction:row;align-items:center;gap:2px;padding:6px 8px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.android #side::-webkit-scrollbar{display:none;height:0}
+html.android #side .brand,html.android #side .spacer,html.android #side .scanbar,html.android #side .nav .cnt{display:none}
+html.android #side .nav{width:auto;flex:none;padding:8px 13px;gap:7px;border-radius:999px;white-space:nowrap;justify-content:flex-start}
+html.android #side .nav span{display:inline}
+html.android #side .nav .ic{width:18px;height:18px}
+html.android #side .nav.hide-android{display:none}
+html.android #main{grid-row:2;grid-column:1}
+html.android #bar{grid-row:3;grid-column:1;padding:0 6px 0 10px;gap:4px}
+
+/* ---- header: title + actions, search on its own line ---- */
+html.android #top{flex-wrap:wrap;gap:4px 6px;padding:8px 10px 4px;min-height:0}
+html.android #top h1.title{font-size:1.25em;flex:0 1 auto;min-width:0;max-width:62%}
+html.android #top .spacer{flex:1}
+html.android #top .search{order:10;flex:1 1 100%;max-width:none}
+html.android .ib{width:42px;height:42px}
+
+/* ---- lists and cards ---- */
+html.android .row{padding:0 10px;gap:10px}
+html.android .row .more{opacity:1}
+html.android .row:hover{background:none}
+html.android .row:active{background:var(--hover)}
+html.android .grid{padding:4px 10px 20px}
+html.android .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.android .card{padding:6px}
+html.android .card:hover{background:none}
+html.android .pane{padding:4px 12px 24px}
+html.android .chips{padding:0 10px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html.android .chips::-webkit-scrollbar{display:none}
+html.android .chip{white-space:nowrap;flex:none}
+html.android .sectionh{padding:12px 12px 6px}
+html.android .selbar{margin:0 10px 6px;flex-wrap:wrap}
+html.android .hero{flex-direction:column;align-items:flex-start;gap:12px;padding:4px 12px 12px}
+html.android .hero .thumb{width:150px;height:150px}
+html.android .hero h2{font-size:1.5em}
+html.android .actions{gap:6px}
+
+/* ---- bottom bar: cover + title, previous / play / next, progress line on top ---- */
+html.android #bar .now{width:auto;min-width:0;flex:1;gap:10px}
+html.android #bar .now>div{min-width:0}
+html.android #bar .now .thumb{width:46px;height:46px;border-radius:8px}
+html.android #bar .mid{flex:none;min-width:0;gap:0;align-items:center}
+html.android #bar .ctl{gap:0}
+html.android #bar .ctl .ib:first-child,html.android #bar .ctl .ib:last-child{display:none}
+html.android #bar .ctl .ib.play{width:46px;height:46px}
+html.android #bar .right{display:none}
+html.android #bar .seekrow{position:absolute;left:0;right:0;top:-2px;width:100%;max-width:none;height:3px;gap:0;pointer-events:none}
+html.android #bar .seekrow .time{display:none}
+html.android #bar .seekrow .range{height:3px;border-radius:0}
+html.android #bar .seekrow .range::-webkit-slider-thumb{opacity:0;width:1px;height:1px}
+
+/* ---- sliders: always show the thumb and make it easy to grab ---- */
+html.android .range::-webkit-slider-thumb{opacity:1;width:18px;height:18px}
+html.android .range.thick{height:10px}
+html.android input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
+html.android .volw{display:none!important}
+
+/* ---- Now playing: full screen, two swipeable pages (player | queue, lyrics, info, notes) ---- */
+html.android .overlay{bottom:0;z-index:70}
+html.android #np{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+html.android #np::-webkit-scrollbar{display:none}
+html.android #np .bgblur{position:fixed}
+html.android #np .col{flex:0 0 100%;max-width:none;width:100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%;overflow-y:auto}
+html.android #np .left{padding:54px 20px 18px;justify-content:flex-start;gap:12px}
+html.android #np .right{display:flex!important;border-left:0;background:rgba(0,0,0,.18)}
+html.android #np .bigart{width:min(78vw,44vh);flex:none}
+html.android #np .ttl{font-size:1.35em}
+html.android #np .seek{max-width:none}
+html.android #np .ctls{gap:0;flex-wrap:nowrap}
+html.android #np .quick{max-width:100%}
+html.android #np .tabs{padding:54px 8px 0;overflow-x:auto;scrollbar-width:none}
+html.android #np .tab{padding:8px 12px;white-space:nowrap}
+html.android #np .np-close{position:fixed;top:8px;left:8px;z-index:6;background:rgba(0,0,0,.35);color:#fff}
+html.android #np .np-hint{position:absolute;top:20px;left:0;right:0;text-align:center;font-size:.72em;color:var(--fg3);pointer-events:none;z-index:5}
+
+/* ---- dialogs, menus, settings ---- */
+html.android .dlg{width:96vw;max-height:92vh}
+html.android .dlg.wide,html.android .dlg.xwide,html.android .dlg.full{width:98vw}
+html.android .dlg.full{height:92vh}
+html.android .dlg h3{padding:16px 16px 4px}
+html.android .dlg .body{padding:6px 14px 12px}
+html.android .dlg .foot{flex-wrap:wrap;padding:10px 12px 14px}
+html.android .form{grid-template-columns:minmax(0,1fr);gap:6px 10px}
+html.android .menu{min-width:200px;max-width:92vw}
+html.android .menu .mi{padding:12px 14px}
+html.android .setrow{flex-wrap:wrap;gap:8px 12px}
+html.android .swatches{max-width:none;justify-content:flex-start}
+html.android .fb{height:60vh}
+html.android .fb .it{padding:11px 12px}
+html.android .eqwrap{height:200px}
+html.android .toasts,html.android #toasts{max-width:92vw}
+html.android .toast{max-width:90vw}
+html.android .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.android .lyrics{padding:30% 18px}
+html.android #dropzone{display:none}
+
+/* ======================================================================================================
+   "Reproducir en…" (tonada-connect.js): device chip, the PC's bar, the PC's Now Playing and the device sheet
+   ====================================================================================================== */
+.ic.xs{width:12px;height:12px}
+.rc-chip{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;max-width:118px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg3);color:var(--fg2);font-size:.74em;font-weight:600}
+.rc-chip .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80px}
+.rc-chip:active{filter:brightness(1.2)}
+.rc-chip.pc{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.rc-chip.other{border-color:var(--ok)}
+.rc-chip.bad{color:var(--danger);border-color:var(--danger)}
+.rc-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;width:13px;flex:none}
+.rc-eq i{flex:1;background:currentColor;border-radius:1px;height:40%;animation:rceq .9s ease-in-out infinite}
+.rc-eq i:nth-child(2){animation-delay:-.3s}.rc-eq i:nth-child(3){animation-delay:-.6s}
+@keyframes rceq{0%,100%{height:25%}50%{height:100%}}
+@keyframes rcup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rcfade{from{opacity:0}to{opacity:1}}
+
+/* the bar while the PC is the device: its song, its progress (drag to seek the PC), play / next */
+#rc-bar{display:none}
+html.rc-pc #bar>:not(#rc-bar):not(.rc-chip){display:none!important}
+html.rc-pc #rc-bar{display:flex;flex:1;min-width:0;align-items:center;gap:2px}
+#rc-bar .rc-seek{position:absolute;left:0;right:0;top:-11px;height:22px;z-index:6}
+#rc-bar .rc-now{flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer}
+#rc-bar .rc-now .thumb{width:46px;height:46px;border-radius:8px;flex:none}
+#rc-bar .rc-now .thumb img{width:100%;height:100%;object-fit:cover}
+#rc-bar .tx{min-width:0;flex:1}
+#rc-bar .t1,.rc-qi .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rc-bar .t2{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:.82em;white-space:nowrap;overflow:hidden}
+#rc-bar .t2 span{overflow:hidden;text-overflow:ellipsis}
+#rc-bar.off .rc-now{opacity:.7}
+#rc-bar .ib{width:40px;height:40px}
+#rc-bar .ib.play{width:44px;height:44px}
+.rc-bubble{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:4px 11px;border-radius:999px;font-size:.8em;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
+html.android input.rc-range,input.rc-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:22px;margin:0;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;touch-action:pan-y}
+html.android input.rc-range::-webkit-slider-runnable-track,input.rc-range::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
+html.android input.rc-range::-webkit-slider-thumb,input.rc-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);opacity:1}
+html.android input.rc-range.big::-webkit-slider-runnable-track{height:5px;border-radius:3px}
+html.android input.rc-range.big::-webkit-slider-thumb{width:18px;height:18px;margin-top:-6.5px}
+input.rc-range:disabled{opacity:.4}
+
+/* the PC's Now Playing screen */
+#rc-np{position:fixed;inset:0;z-index:80;background:linear-gradient(155deg,var(--mn1,#2b303d),var(--mn2,#10131a));color:#fff;--fg:#fff;--fg2:rgba(255,255,255,.78);--fg3:rgba(255,255,255,.52);--line:rgba(255,255,255,.26);--hover:rgba(255,255,255,.12);overflow:hidden;animation:rcup .2s ease}
+#rc-np .rc-bg{display:none}
+#rc-np .rc-body{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px 30px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#rc-np .rc-body::-webkit-scrollbar{display:none}
+#rc-np .rc-top{width:100%;display:flex;align-items:center;justify-content:space-between;flex:none}
+#rc-np .rc-where{display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:0}
+#rc-np .rc-where small{color:var(--fg2);font-size:.72em;text-transform:uppercase;letter-spacing:.08em}
+#rc-np .rc-where b{color:#fff;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rc-np .rc-art{width:min(100%,46vh);aspect-ratio:1;flex:none;margin-top:6px}
+#rc-np .rc-art .thumb{width:100%;height:100%;border-radius:4px;box-shadow:0 14px 44px rgba(0,0,0,.42)}
+#rc-np .rc-art .thumb img{width:100%;height:100%;object-fit:cover}
+#rc-np .rc-meta{width:100%;max-width:560px;text-align:center;padding:12px 4px 2px}
+#rc-np .rc-title{font-size:1.18em;font-weight:700;line-height:1.3}
+#rc-np .rc-sub{color:var(--fg2);margin-top:4px;font-size:.92em}
+#rc-np .rc-acts{display:flex;align-items:center;width:100%;max-width:560px}
+#rc-np .rc-acts .sp{flex:1}
+#rc-np .rc-acts .ib{width:44px;height:44px}
+#rc-np .rc-seekrow{display:flex;align-items:center;gap:8px;width:100%;max-width:560px;padding:2px 2px}
+#rc-np .rc-seekrow .time{min-width:36px;color:var(--fg2);font-size:.8em}
+#rc-np .rc-ctl{display:flex;align-items:center;justify-content:space-evenly;width:100%;max-width:560px}
+#rc-np .rc-ctl .ib{width:60px;height:60px}
+#rc-np .rc-ctl .ib.big .ic{width:32px;height:32px}
+#rc-np .rc-volrow{display:flex;align-items:center;gap:6px;width:100%;max-width:560px}
+#rc-np .ib{color:var(--fg)}#rc-np .ib.on{color:var(--accent);filter:brightness(1.55) saturate(1.1)}
+#rc-np .ib.play{background:none;color:#fff;width:80px;height:80px}
+#rc-np .ib.play .ic{width:48px;height:48px}
+#rc-np .rc-take{background:rgba(255,255,255,.14);border-color:transparent;color:#fff;margin-top:6px}
+#rc-np .rc-qh{align-self:stretch;margin-top:14px;font-weight:700;color:var(--fg2);font-size:.8em;text-transform:uppercase;letter-spacing:.06em}
+#rc-np .rc-q{align-self:stretch}
+.rc-qi{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px}
+.rc-qi:active{background:rgba(255,255,255,.1)}
+.rc-qi.cur{background:rgba(255,255,255,.12)}.rc-qi.cur .t1{color:var(--accent);filter:brightness(1.5)}
+.rc-qi .n{width:26px;text-align:center;color:var(--fg3);font-size:.85em;flex:none;display:grid;place-items:center}
+.rc-qi.cur .n{color:var(--accent)}
+.rc-qi .tx{flex:1;min-width:0}
+.rc-qi .t2{color:var(--fg3);font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-qi .time{color:var(--fg3);min-width:0}
+
+/* device sheet */
+.rc-scrim{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;animation:rcfade .15s}
+.rc-sheet{width:100%;max-height:82vh;overflow-y:auto;background:var(--bg2);color:var(--fg);border-radius:22px 22px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:rcup .2s ease;box-shadow:var(--shadow)}
+.rc-grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
+.rc-sheet h3{font-size:1.08em;margin:0 4px 8px}
+.rc-dev{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;cursor:pointer}
+.rc-dev:active{background:var(--hover)}
+.rc-dev .ico{width:46px;height:46px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;flex:none}
+.rc-dev .tx{flex:1;min-width:0}
+.rc-dev .nm{font-weight:700}
+.rc-dev .sb{font-size:.86em;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-dev.act{background:var(--accent-soft);color:var(--accent)}
+.rc-dev.act .ico{background:var(--accent);color:var(--accent-fg)}
+.rc-dev.dis{opacity:.55}
+.rc-note{font-size:.8em;color:var(--fg3);margin:10px 6px 12px}
+.rc-manage{width:100%;justify-content:center}
+
+/* chip inside the phone's own Now Playing screen */
+.rc-chip.np-chip{position:fixed;top:8px;right:8px;z-index:6;background:rgba(0,0,0,.38);color:#fff;border-color:transparent;height:38px}
+
+/* ======================================================================================================
+   Layout "Musicolet": bottom tab bar (js/mus.js). Overrides the top tab strip / swipeable Now Playing above.
+   ====================================================================================================== */
+html.android.mus{--bar-h:62px;--tabs-h:56px}
+html.android.mus #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto var(--tabs-h)}
+html.android.mus #main{grid-row:1;grid-column:1}
+html.android.mus #bar{grid-row:2;grid-column:1;height:var(--bar-h)}
+html.android.mus #tabs{grid-row:3;grid-column:1}
+html.android.mus .overlay{bottom:var(--tabs-h);z-index:4}
+html.android.mus #np{display:block;overflow:hidden;scroll-snap-type:none}
+html.android.mus #np .bgblur{display:none}
+html.android.mus #top{padding:6px 10px 2px}
+html.android.mus #top h1.title{max-width:78%}
+html.android.mus.in-search #top .search{display:block}
+html.android.mus .ms-it{min-height:84px}
+html.android.mus .mn-seek .range::-webkit-slider-thumb{width:22px;height:22px}
+html.android.mus .dev-pop{display:none}
+html.android .dlg.settings,html.android .dlg.settings.xwide{width:100vw;height:100%;max-height:100%;border-radius:0}
