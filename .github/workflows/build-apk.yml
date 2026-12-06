@@ -29,11 +29,12 @@ jobs:
           gradle-version: '8.7'
 
       - name: Compilar APK Debug
+        timeout-minutes: 10
         run: |
           DIR_PROYECTO=$(find "./Reproductor/Tonada-1_4_1/Tonada_android" -name "settings.gradle*" -printf "%h\n" | head -n 1)
           echo "Compilando en: $DIR_PROYECTO"
           cd "$DIR_PROYECTO"
-          gradle assembleDebug
+          gradle assembleDebug --no-daemon --info
 
       - name: Publicar APK en Releases
         uses: softprops/action-gh-release@v2
